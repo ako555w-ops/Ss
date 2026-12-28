@@ -1,0 +1,9 @@
+Package: com.fuckmaxandsonic.ios
+Name: FuckMaxAndSonic
+Depends: mobilesubstrate
+Architecture: iphoneos-arm64
+Description: FuckMaxAndSonic
+Maintainer: FuckMaxAndSonic
+Author: FuckMaxAndSonic
+Section: Tweaks
+Version: 1.0
