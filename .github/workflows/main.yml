@@ -10,7 +10,6 @@ jobs:
     runs-on: macos-15
 
     env:
-      THEOS: ${{ runner.temp }}/theos
       ARCHS: arm64
       TARGET: iphone:clang:latest:17.0
       THEOS_PACKAGE_SCHEME: rootless
@@ -26,7 +25,8 @@ jobs:
 
       - name: Setup Theos & dependencies
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          THEOS_DIR="$RUNNER_TEMP/theos"
+          git clone --recursive https://github.com/theos/theos.git "$THEOS_DIR"
           brew install ldid dpkg zstd
 
       - name: Check project layout
@@ -38,19 +38,21 @@ jobs:
         env:
           IOS_SDK_URL: ${{ secrets.IOS_SDK_URL }}
         run: |
+          THEOS_DIR="$RUNNER_TEMP/theos"
           if [ -n "$IOS_SDK_URL" ]; then
-            mkdir -p "$THEOS/sdks"
-            curl -fsSL "$IOS_SDK_URL" -o "$THEOS/sdks/sdk.tar.xz"
-            tar -xf "$THEOS/sdks/sdk.tar.xz" -C "$THEOS/sdks"
-            rm -f "$THEOS/sdks/sdk.tar.xz"
+            mkdir -p "$THEOS_DIR/sdks"
+            curl -fsSL "$IOS_SDK_URL" -o "$THEOS_DIR/sdks/sdk.tar.xz"
+            tar -xf "$THEOS_DIR/sdks/sdk.tar.xz" -C "$THEOS_DIR/sdks"
+            rm -f "$THEOS_DIR/sdks/sdk.tar.xz"
           fi
-          ls -la "$THEOS/sdks" 2>/dev/null || true
+          ls -la "$THEOS_DIR/sdks" 2>/dev/null || true
 
       - name: Build HMOOD.deb
         run: |
+          THEOS_DIR="$RUNNER_TEMP/theos"
           make clean || true
           make package \
-            THEOS="$THEOS" \
+            THEOS="$THEOS_DIR" \
             ARCHS="$ARCHS" \
             TARGET="$TARGET" \
             THEOS_PACKAGE_SCHEME="$THEOS_PACKAGE_SCHEME" \
