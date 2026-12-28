@@ -18,9 +18,9 @@ HMOOD_CFLAGS      = -w -fobjc-arc -Wno-deprecated-declarations -I./DARK -I./DARK
 HMOOD_CXXFLAGS    = -w -std=gnu++20 -fno-rtti -fno-exceptions -DNDEBUG -I./DARK -I./DARK/ESP -I./DARK/ESP/imgui
 HMOOD_LDFLAGS     = -Wl,-dead_strip
 
-HMOOD_FILES = HMOOD/Engine.mm \
-              HMOOD/Esp.mm \
-              HMOOD/Menu.mm \
+HMOOD_FILES = DARK/Engine.mm \
+              DARK/Esp.mm \
+              DARK/Menu.mm \
               $(wildcard DARK/ESP/*.mm) \
               $(wildcard DARK/ESP/*.m) \
               $(wildcard DARK/ESP/*.cpp) \
