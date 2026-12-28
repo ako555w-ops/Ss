@@ -23,15 +23,11 @@
 #include <chrono>
 #include <tuple>
 #include <map>
-#include <vector>
 #include <dlfcn.h>
-#include <unistd.h>
 #include <stdlib.h>
-#include <string>
 #include <filesystem>
 #import "HideFunsion.h"
 
-#include <stdio.h>
 #include <string.h>
 #include "Vector3.hpp"
 #include "Vector2.hpp"
@@ -41,6 +37,14 @@
 #include "imgui.h"
 #import "HeeeNoScreenShotView.h"
 #import "ini_rw.h"
+
+// 4.7 dumper globals (verify against iOS Mach-O __TEXT base before shipping)
+namespace {
+constexpr uintptr_t kOffsetGNames47 = 0x10E23380;
+constexpr uintptr_t kOffsetGUObjectArray47 = 0x10E43320;
+constexpr uintptr_t kOffsetActorList47 = 0xA0;
+}
+
 #define ImClamp(X, MIN, MAX) ((X) < (MIN) ? (MIN) : ((X) > (MAX) ? (MAX) : (X)))
 #define kWidth  [UIScreen mainScreen].bounds.size.width
 #define kHeight [UIScreen mainScreen].bounds.size.height
@@ -420,19 +424,19 @@ long obbbbl() {
     NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
     NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
   if([BundID containsString:@"com.tencent.ig"]){
-      return getRealOffset(0x10AAD3898);  
+      return getRealOffset(kOffsetGUObjectArray47);  
   }
   if([BundID containsString:@"kr"]){
-      return getRealOffset(0x10A566580);  
+      return getRealOffset(kOffsetGUObjectArray47);  
   }
   if([BundID containsString:@"rekoo"]){
-      return getRealOffset(0x10A545580);  
+      return getRealOffset(kOffsetGUObjectArray47);  
   }
   if([BundID containsString:@"vn.vng.pubgmobile"]){  
-      return getRealOffset(0x10A205B00);
+      return getRealOffset(kOffsetGUObjectArray47);
   }
   if([BundID containsString:@"imobile"]){
-      return getRealOffset(0x1098bac80);
+      return getRealOffset(kOffsetGUObjectArray47);
   }
        return false;
    };
@@ -483,19 +487,19 @@ TNameEntryArray *GetGNames() {
    NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
         NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
       if([BundID containsString:@"ig"]){
-          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() +0x10522AC98))();  
+          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + kOffsetGNames47))();  
       }
       if([BundID containsString:@"kr"]){
-          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base()+0x104D9FA14))();  
+          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + kOffsetGNames47))();  
       }
       if([BundID containsString:@"rekoo"]){
-          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base()+0x104D78AE0))();  
+          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + kOffsetGNames47))();  
       }
       if([BundID containsString:@"vn"]){
-          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base()+0x104B1AE24))();  
+          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + kOffsetGNames47))();  
       }
       if([BundID containsString:@"imobile"]){
-          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base()+0x10454d2a4))();
+          return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + kOffsetGNames47))();
       }
         return 0;
     }
@@ -516,7 +520,7 @@ std::vector<AActor *> getActorsSafe(UWorld* World)
         return {};
     }
 
-    const TArray<AActor *>& Actors = *(const TArray<AActor *> *)((uintptr_t)PersistentLevel + 0xa0);
+    const TArray<AActor *>& Actors = *(const TArray<AActor *> *)((uintptr_t)PersistentLevel + kOffsetActorList47);
 
     std::vector<AActor *> ValidActors;
     ValidActors.reserve(Actors.Num());
@@ -1475,42 +1479,35 @@ static void ApplyMemoryReferenceOptions(ASTExtraPlayerCharacter* player, ASTExtr
 
 // HMOOD__TG@i_8_f
 void RenderESP(AHUD *HUD, int ScreenWidth, int ScreenHeight) {
-                     
-    
- 
-ASTExtraPlayerCharacter *localPlayer = 0;
-    ASTExtraPlayerController *localPlayerController = 0;
-    USTExtraGameInstance *playerChar = 0;
-    screenWidth = ScreenWidth;
-    screenHeight = ScreenHeight;
-    ASTExtraBaseCharacter *STExtraBaseCharacter = 0;
-    ASTExtraCharacter *Charac = 0;
-    FVerifySwitch *VerifySwitch = 0;
-    FDistanceContinueHitCheck *DistanceContinueHitCheck = 0;
-    FAntiCheatDetailData *AntiCheatDetailData = 0;
-    UWeaponAntiCheatComp *WeaponAntiCheatComp = 0;
-    AGameNetworkManager *GameNetworkManager = 0;
-    UCheatManager *CheatManager = 0;
-    UPlayerAntiCheatManager *PlayerAntiCheatManager = 0;
-    USTExtraFloatingVehicleMovementComponent *STExtraFloatingVehicleMovementComponent = 0;
-    USTExtraHelicopterVehicleMovementComponent *Helicopter = 0;
-    ASTExtraShootWeapon *STExtraShootWeapon = 0;
-    USceneComponent *SceneComponent = 0;
-    UAntiCheatUtils *AntiCheatUtils = 0;
-    UGMCheatManager *GMCheatManager = 0;
-    
+    ASTExtraPlayerCharacter *localPlayer = 0;
+    ASTExtraPlayerController *localPlayerController = 0;
+    USTExtraGameInstance *playerChar = 0;
+    screenWidth = ScreenWidth;
+    screenHeight = ScreenHeight;
+    ASTExtraBaseCharacter *STExtraBaseCharacter = 0;
+    ASTExtraCharacter *Charac = 0;
+    FVerifySwitch *VerifySwitch = 0;
+    FDistanceContinueHitCheck *DistanceContinueHitCheck = 0;
+    FAntiCheatDetailData *AntiCheatDetailData = 0;
+    UWeaponAntiCheatComp *WeaponAntiCheatComp = 0;
+    AGameNetworkManager *GameNetworkManager = 0;
+    UCheatManager *CheatManager = 0;
+    UPlayerAntiCheatManager *PlayerAntiCheatManager = 0;
+    USTExtraFloatingVehicleMovementComponent *STExtraFloatingVehicleMovementComponent = 0;
+    USTExtraHelicopterVehicleMovementComponent *Helicopter = 0;
+    ASTExtraShootWeapon *STExtraShootWeapon = 0;
+    USceneComponent *SceneComponent = 0;
+    UAntiCheatUtils *AntiCheatUtils = 0;
+    UGMCheatManager *GMCheatManager = 0;
 
-
-    UActorComponent *ActorComponent = 0;
-     
-    FMoveCheatAntiStrategy *MoveCheatAntiStrategy = 0;
-    UAssetUserData *AssetUserData = 0;
-    USTBuildSystemComponent *STBuildSystemComponent = 0;
-    UDefaultAntiCheatComponent *DefaultAntiCheatComponent = 0;
-     
-    FClientTimeSpeedCheck *ClientTimeSpeedCheck = 0;
-    FRealtimeMoveSpeedCheck *RealtimeMoveSpeedCheck = 0;
-    FShovelAntiCheat *ShovelAntiCheat = 0;
+    UActorComponent *ActorComponent = 0;
+    FMoveCheatAntiStrategy *MoveCheatAntiStrategy = 0;
+    UAssetUserData *AssetUserData = 0;
+    USTBuildSystemComponent *STBuildSystemComponent = 0;
+    UDefaultAntiCheatComponent *DefaultAntiCheatComponent = 0;
+    FClientTimeSpeedCheck *ClientTimeSpeedCheck = 0;
+    FRealtimeMoveSpeedCheck *RealtimeMoveSpeedCheck = 0;
+    FShovelAntiCheat *ShovelAntiCheat = 0;
         glWidth = ScreenWidth;
         glHeight = ScreenHeight;
         UCanvas *Canvas = HUD->Canvas;
