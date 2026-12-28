@@ -1,0 +1,66 @@
+name: Build HMOOD iOS 17+ arm64 DEB
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-hmood:
+    runs-on: macos-15
+
+    env:
+      THEOS: ${{ runner.temp }}/theos
+      ARCHS: arm64
+      TARGET: iphone:clang:latest:17.0
+      THEOS_PACKAGE_SCHEME: rootless
+      DEBUG: "0"
+      FINALPACKAGE: "1"
+      FOR_RELEASE: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Theos & dependencies
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          brew install ldid dpkg zstd
+
+      - name: Check project layout
+        run: |
+          test -f Makefile
+          ls -la DARK DARK/ESP DARK/ESP/imgui DARK/SDK 2>/dev/null || true
+
+      - name: Configure iPhoneOS SDK (if provided via secret/env)
+        env:
+          IOS_SDK_URL: ${{ secrets.IOS_SDK_URL }}
+        run: |
+          if [ -n "$IOS_SDK_URL" ]; then
+            mkdir -p "$THEOS/sdks"
+            curl -fsSL "$IOS_SDK_URL" -o "$THEOS/sdks/sdk.tar.xz"
+            tar -xf "$THEOS/sdks/sdk.tar.xz" -C "$THEOS/sdks"
+            rm -f "$THEOS/sdks/sdk.tar.xz"
+          fi
+          ls -la "$THEOS/sdks" 2>/dev/null || true
+
+      - name: Build HMOOD.deb
+        run: |
+          make clean || true
+          make package \
+            THEOS="$THEOS" \
+            ARCHS="$ARCHS" \
+            TARGET="$TARGET" \
+            THEOS_PACKAGE_SCHEME="$THEOS_PACKAGE_SCHEME" \
+            DEBUG="$DEBUG" \
+            FINALPACKAGE="$FINALPACKAGE" \
+            FOR_RELEASE="$FOR_RELEASE"
+
+      - name: Upload HMOOD .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HMOOD-ios17-arm64-rootless-deb
+          path: packages/*.deb
+          if-no-files-found: error
